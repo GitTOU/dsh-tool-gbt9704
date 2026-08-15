@@ -1,6 +1,16 @@
 # 依赖与构建产物之外的内容
 node_modules/
 
+# 环境变量与密钥 —— 绝对不要提交！
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+*.p12
+*.pfx
+
 # TypeScript 构建缓存
 *.tsbuildinfo
 

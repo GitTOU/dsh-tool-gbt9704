@@ -161,7 +161,7 @@ async function bodyXml(blocks: DocBlock[], layout: Layout, resolveImage: ImageRe
           jc: 'center',
           font: f.title,
           sizePt: s.titlePt,
-          afterTwips: 1160,
+          afterTwips: 1158,
           keepNext: true,
         }))
         break
@@ -170,7 +170,7 @@ async function bodyXml(blocks: DocBlock[], layout: Layout, resolveImage: ImageRe
           jc: 'left',
           font: f.body,
           sizePt: s.bodyPt,
-          afterTwips: 580,
+          afterTwips: 579,
         }))
         break
       case 'heading1':

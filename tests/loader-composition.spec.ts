@@ -124,6 +124,6 @@ describe('tool-gbt9704 real Loader composition through cordis.yml', () => {
     const xml = new TextDecoder().decode(unzipSync(bytes)['word/document.xml'])
     expect(xml).toContain('关于开展专项检查工作的通知')
     expect(xml).toContain('w:eastAsia="仿宋_GB2312"')
-    expect(xml).toContain('<w:spacing w:line="580" w:lineRule="exact"/>')
+    expect(xml).toContain('<w:spacing w:line="579" w:lineRule="exact"/>')
   }, 30_000)
 })

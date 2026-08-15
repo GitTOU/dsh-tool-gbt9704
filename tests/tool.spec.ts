@@ -36,7 +36,7 @@ async function setup(): Promise<Context> {
     bodySizePt: 16,
     titleSizePt: 22,
     pageNumberSizePt: 14,
-    linePitchTwips: 580,
+    linePitchTwips: 579,
     topMarginMm: 37,
     leftMarginMm: 28,
     bottomMarginMm: 35,
@@ -97,7 +97,7 @@ describe('dsh-tool-gbt9704', () => {
       const xml = new TextDecoder().decode(files['word/document.xml'])
       expect(xml).toContain('关于开展专项检查工作的通知')
       expect(xml).toContain('w:eastAsia="仿宋_GB2312"')
-      expect(xml).toContain('<w:spacing w:line="580" w:lineRule="exact"/>')
+      expect(xml).toContain('<w:spacing w:line="579" w:lineRule="exact"/>')
       expect(xml).toContain('w:eastAsia="黑体"')
     } finally {
       await rm(dir, { recursive: true, force: true })

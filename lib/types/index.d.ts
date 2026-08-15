@@ -30,7 +30,7 @@ export interface Config {
     titleSizePt: number;
     /** 页码 size in points (四号 14). */
     pageNumberSizePt: number;
-    /** Fixed line pitch in twips (22 lines per 225 mm 版心 ≈ 580). */
+    /** Fixed line pitch in twips (22 lines per 225 mm 版心 ≈ 579). */
     linePitchTwips: number;
     /** 天头 margin in mm (37). */
     topMarginMm: number;

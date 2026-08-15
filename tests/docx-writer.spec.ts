@@ -36,7 +36,7 @@ describe('blocksToDocx', () => {
     expect(xml).toContain('w:left="1587"')
     expect(xml).toContain('w:bottom="1984"')
     expect(xml).toContain('w:right="1474"')
-    expect(xml).toContain('<w:docGrid w:type="linesAndChars" w:linePitch="580" w:charSpace="-53"/>')
+    expect(xml).toContain('<w:docGrid w:type="linesAndChars" w:linePitch="579" w:charSpace="-53"/>')
   })
 
   it('applies 三号仿宋 body with a two-character first-line indent and fixed line spacing', async () => {
@@ -45,7 +45,7 @@ describe('blocksToDocx', () => {
     expect(xml).toContain('w:eastAsia="仿宋_GB2312"')
     expect(xml).toContain('<w:sz w:val="32"/>')
     expect(xml).toContain('w:firstLineChars="200"')
-    expect(xml).toContain('<w:spacing w:line="580" w:lineRule="exact"/>')
+    expect(xml).toContain('<w:spacing w:line="579" w:lineRule="exact"/>')
     expect(xml).toContain('<w:jc w:val="both"/>')
   })
 
@@ -55,7 +55,7 @@ describe('blocksToDocx', () => {
     expect(xml).toContain('w:eastAsia="方正小标宋简体"')
     expect(xml).toContain('<w:sz w:val="44"/>')
     expect(xml).toContain('<w:jc w:val="center"/>')
-    expect(xml).toContain('w:after="1160"')
+    expect(xml).toContain('w:after="1158"')
   })
 
   it('uses 黑体/楷体 for the first two heading levels', async () => {
@@ -91,7 +91,12 @@ describe('blocksToDocx', () => {
     expect(odd).toContain('—')
     expect(odd).toContain('<w:jc w:val="right"/>')
     expect(even).toContain('<w:jc w:val="left"/>')
-    expect(new TextDecoder().decode(files['word/settings.xml'])).toContain('<w:evenAndOddHeaders/>')
+    expect(new TextDecoder().decode(files['word/settings.xml'])).toContain('<w:evenAndOddHeaders w:val="1"/>')
+    // Word resolves settings/styles through document.xml.rels; without the
+    // relationship the settings (evenAndOddHeaders) are silently ignored.
+    const rels = new TextDecoder().decode(files['word/_rels/document.xml.rels'])
+    expect(rels).toContain('relationships/styles" Target="styles.xml"')
+    expect(rels).toContain('relationships/settings" Target="settings.xml"')
   })
 
   it('renders tables with bordered cells', async () => {

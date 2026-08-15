@@ -42,7 +42,7 @@ export interface Config {
   titleSizePt: number
   /** 页码 size in points (四号 14). */
   pageNumberSizePt: number
-  /** Fixed line pitch in twips (22 lines per 225 mm 版心 ≈ 580). */
+  /** Fixed line pitch in twips (22 lines per 225 mm 版心 ≈ 579). */
   linePitchTwips: number
   /** 天头 margin in mm (37). */
   topMarginMm: number
@@ -65,7 +65,7 @@ export const Config: z<Config> = z.object({
   bodySizePt: z.number().default(16),
   titleSizePt: z.number().default(22),
   pageNumberSizePt: z.number().default(14),
-  linePitchTwips: z.number().default(580),
+  linePitchTwips: z.number().default(579),
   topMarginMm: z.number().default(37),
   leftMarginMm: z.number().default(28),
   bottomMarginMm: z.number().default(35),
@@ -192,7 +192,7 @@ async function convert(args: {
 /** The model-facing description of the tool. */
 const DESCRIPTION = 'Convert a Markdown (.md) or Word (.docx) source into a GB/T 9704-2012 公文格式 (Party-and-government official document) .docx file. '
   + 'The converter applies the standard body layout: A4 sheet with 37mm top / 28mm left / 35mm bottom / 26mm right margins (156mm x 225mm 版心), '
-  + '三号仿宋 body with 22 lines per page and 28 characters per line (fixed 29pt line spacing), first-line indent of two characters, '
+  + '三号仿宋 body with 22 lines per page and 28 characters per line (fixed 28.95pt line spacing), first-line indent of two characters, '
   + '二号小标宋 centered title, 黑体 一、 / 楷体 （一） / 仿宋 1. and （1） 层次标题, 顶格 主送机关, right-aligned 发文机关署名 and 成文日期, '
   + 'and 四号宋体 "—1—" page numbers (odd pages right, even pages left). '
   + 'Writing conventions: the first heading (or first short line) is the title; lines beginning with 一、/（一）/1./（1） become the four heading levels; '
