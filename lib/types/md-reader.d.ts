@@ -8,7 +8,7 @@
  *     one matches a date pattern.
  * @module @deepseek-ai/dsh-tool-gbt9704/md-reader
  */
-import type { DocBlock } from './model.ts';
+import { type DocBlock } from './model.ts';
 /**
  * Parse Markdown text into document blocks.
  * @param markdown - the Markdown source.

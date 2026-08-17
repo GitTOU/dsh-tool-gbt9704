@@ -50,6 +50,17 @@ export function runsText(runs: InlineRun[]): string {
   return runs.map(run => run.text).join('')
 }
 
+/** Display width of a run list in Chinese-character units (CJK = 1, ASCII = 0.5). */
+export function displayChars(runs: InlineRun[]): number {
+  let units = 0
+  for (const run of runs) {
+    for (const ch of run.text) {
+      units += (ch.codePointAt(0) ?? 0) <= 0xFF ? 1 : 2
+    }
+  }
+  return units / 2
+}
+
 /** Build a single plain run from text. */
 export function plain(text: string): InlineRun[] {
   return [{ text }]

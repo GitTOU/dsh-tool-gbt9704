@@ -6,7 +6,7 @@
  * their cell text; images are carried forward as raw media bytes.
  * @module @deepseek-ai/dsh-tool-gbt9704/docx-reader
  */
-import type { DocBlock } from './model.ts';
+import { type DocBlock } from './model.ts';
 /** The result of reading an existing .docx. */
 export interface DocxReadResult {
     /** The extracted document blocks. */

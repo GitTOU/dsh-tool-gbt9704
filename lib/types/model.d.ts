@@ -76,6 +76,8 @@ export type DocBlock =
 };
 /** Concatenate a run list into plain text. */
 export declare function runsText(runs: InlineRun[]): string;
+/** Display width of a run list in Chinese-character units (CJK = 1, ASCII = 0.5). */
+export declare function displayChars(runs: InlineRun[]): number;
 /** Build a single plain run from text. */
 export declare function plain(text: string): InlineRun[];
 /** True when the block carries text and is empty after trimming. */

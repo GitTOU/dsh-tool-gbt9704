@@ -6,7 +6,7 @@
  * @module @deepseek-ai/dsh-tool-gbt9704/docx-writer
  */
 import { type GbtFonts, type GbtMarginsMm, type GbtSizes } from './gbt9704.ts';
-import type { DocBlock, InlineRun } from './model.ts';
+import { type DocBlock } from './model.ts';
 import { type Layout } from './ooxml.ts';
 /** Resolve the bytes of one `image` block; undefined reports a missing image. */
 export type ImageResolver = (path: string) => Promise<Uint8Array | undefined>;
@@ -30,8 +30,6 @@ export interface DocxOutcome {
     /** Non-fatal conversion notices (missing images, unsupported formats). */
     warnings: string[];
 }
-/** Display width of a run list in Chinese-character units (CJK = 1, ASCII = 0.5). */
-export declare function displayChars(runs: InlineRun[]): number;
 /**
  * Convert document blocks into a GB/T 9704 formatted .docx byte stream.
  * @param blocks - the document model in order.

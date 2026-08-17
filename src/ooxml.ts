@@ -9,7 +9,7 @@
 
 import { zipSync, type Zippable } from 'fflate'
 import type { GbtFonts, GbtSizes } from './gbt9704.ts'
-import type { InlineRun } from './model.ts'
+import { displayChars, type InlineRun } from './model.ts'
 
 /** The MIME types this builder can embed. */
 export const IMAGE_MIME: Record<string, string> = {
@@ -171,6 +171,63 @@ export function paraXml(children: string, props: ParaProps): string {
 export type CellAlign = 'left' | 'center' | 'right'
 
 /**
+ * Distribute a table's total width across its columns proportional to the
+ * widest cell in each column, so long text columns get more space than short
+ * ones (序号/年份 columns) instead of an even split. A square-root transform
+ * tames the ratio so a single very long cell does not swallow the whole
+ * table, and every column keeps at least `minChars` characters of width.
+ * @param rows - the table rows (cells of inline runs).
+ * @param widthTwips - the table's total width in twips.
+ * @param sizePt - the cell font size in points.
+ * @param minChars - the minimum column width in display characters.
+ * @returns one width in twips per column, summing to `widthTwips`.
+ */
+export function tableColumnWidths(
+  rows: InlineRun[][][],
+  widthTwips: number,
+  sizePt: number,
+  minChars = 2,
+): number[] {
+  const columns = Math.max(0, ...rows.map(row => row.length))
+  if (columns === 0) return []
+  const charTwips = sizePt * 20
+  // Widest display width per column (header row included).
+  const widest = Array.from({ length: columns }, (_, col) =>
+    Math.max(0, ...rows.map(row => displayChars(row[col] ?? []))))
+  // Square-root weighting: short columns keep a usable width while long
+  // columns dominate without squeezing others into slivers.
+  const weights = widest.map(chars => Math.sqrt(Math.max(chars, 1)))
+  const weightSum = weights.reduce((sum, w) => sum + w, 0)
+  const widths = weights.map(w => Math.round(widthTwips * w / weightSum))
+  // Enforce the minimum column width by borrowing from the widest column.
+  const minTwips = minChars * charTwips
+  let deficit = 0
+  for (let i = 0; i < widths.length; i++) {
+    const width = widths[i]
+    if (width !== undefined && width < minTwips) {
+      deficit += minTwips - width
+      widths[i] = minTwips
+    }
+  }
+  if (deficit > 0) {
+    let widestIndex = 0
+    let widestWidth = widths[0] ?? 0
+    for (let i = 1; i < widths.length; i++) {
+      const width = widths[i] ?? 0
+      if (width > widestWidth) {
+        widestWidth = width
+        widestIndex = i
+      }
+    }
+    widths[widestIndex] = Math.max(minTwips, widestWidth - deficit)
+  }
+  // Absorb rounding drift in the last column.
+  const drift = widthTwips - widths.reduce((sum, w) => sum + w, 0)
+  widths[widths.length - 1] = (widths[widths.length - 1] ?? 0) + drift
+  return widths
+}
+
+/**
  * Render a table. Every cell paragraph uses the given base format; the first
  * row is the header row and gets centered bold text.
  * @param rows - the data rows (cells of inline runs), header row first.
@@ -185,7 +242,7 @@ export function tableXml(rows: InlineRun[][][], opts: {
   align: CellAlign
 }): string {
   const columns = Math.max(0, ...rows.map(row => row.length))
-  const colWidth = Math.floor(opts.widthTwips / Math.max(1, columns))
+  const colWidths = tableColumnWidths(rows, opts.widthTwips, opts.sizePt)
   const cellXml = (content: string, width: number): string =>
     `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${content}</w:tc>`
   const rowXml = rows.map((row, rowIndex) => {
@@ -204,7 +261,7 @@ export function tableXml(rows: InlineRun[][][], opts: {
         lineRule: 'auto',
         mark: { eastAsia: opts.font, latin: opts.latin, sizePt: opts.sizePt },
       })
-      cells.push(cellXml(para, colWidth))
+      cells.push(cellXml(para, colWidths[col] ?? 0))
     }
     return `<w:tr>${cells.join('')}</w:tr>`
   }).join('')
@@ -220,7 +277,7 @@ export function tableXml(rows: InlineRun[][][], opts: {
     + '</w:tblBorders>'
     + '<w:tblLayout w:type="fixed"/>'
     + '<w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/>'
-    + `</w:tblPr><w:tblGrid>${'<w:gridCol w:w="'.concat(colWidth.toString(), '"/>').repeat(columns)}</w:tblGrid>`
+    + `</w:tblPr><w:tblGrid>${colWidths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`
     + rowXml
     + '</w:tbl>'
 }

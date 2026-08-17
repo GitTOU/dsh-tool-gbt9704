@@ -23,8 +23,7 @@ import {
   endsWithFullWidthColon,
   isDateLine,
 } from './gbt9704.ts'
-import type { DocBlock, InlineRun } from './model.ts'
-import { displayChars } from './docx-writer.ts'
+import { displayChars, type DocBlock, type InlineRun } from './model.ts'
 
 /** Convert one Markdown phrasing node into inline runs. */
 function inlineRuns(node: PhrasingContent): InlineRun[] {

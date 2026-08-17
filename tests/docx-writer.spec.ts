@@ -99,7 +99,7 @@ describe('blocksToDocx', () => {
     expect(rels).toContain('relationships/settings" Target="settings.xml"')
   })
 
-  it('renders tables with bordered cells', async () => {
+  it('renders tables with bordered cells and content-sized columns', async () => {
     const { bytes } = await blocksToDocx([{
       kind: 'table',
       rows: [[plain('序号'), plain('事项')], [plain('1'), plain('报送材料')]],
@@ -108,6 +108,12 @@ describe('blocksToDocx', () => {
     expect(xml).toContain('<w:tbl>')
     expect(xml).toContain('<w:tblBorders>')
     expect(xml).toContain('报送材料')
+    // 序号 column (2 chars) must be narrower than 事项 (4 chars), not an even split.
+    const grid = xml.match(/<w:tblGrid>(.*?)<\/w:tblGrid>/s)?.[1] ?? ''
+    const widths = [...grid.matchAll(/<w:gridCol w:w="(\d+)"/g)].map(m => Number(m[1]))
+    expect(widths.length).toBe(2)
+    expect(widths[0] ?? 0).toBeLessThan(widths[1] ?? 0)
+    expect(widths.reduce((a, b) => a + b, 0)).toBe(8844)
   })
 
   it('reports missing images as warnings and embeds present ones', async () => {

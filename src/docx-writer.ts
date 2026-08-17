@@ -17,7 +17,7 @@ import {
   type GbtSizes,
 } from './gbt9704.ts'
 import { imageMeta, mimeExtension } from './image.ts'
-import type { DocBlock, InlineRun } from './model.ts'
+import { displayChars, type DocBlock, type InlineRun } from './model.ts'
 import {
   buildDocx,
   docxEntries,
@@ -65,17 +65,6 @@ export interface DocxOutcome {
   bytes: Uint8Array
   /** Non-fatal conversion notices (missing images, unsupported formats). */
   warnings: string[]
-}
-
-/** Display width of a run list in Chinese-character units (CJK = 1, ASCII = 0.5). */
-export function displayChars(runs: InlineRun[]): number {
-  let units = 0
-  for (const run of runs) {
-    for (const ch of run.text) {
-      units += (ch.codePointAt(0) ?? 0) <= 0xFF ? 1 : 2
-    }
-  }
-  return units / 2
 }
 
 /** Paragraph props shared by every GB/T paragraph. */

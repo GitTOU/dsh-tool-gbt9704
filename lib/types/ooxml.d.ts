@@ -8,7 +8,7 @@
  */
 import { type Zippable } from 'fflate';
 import type { GbtFonts, GbtSizes } from './gbt9704.ts';
-import type { InlineRun } from './model.ts';
+import { type InlineRun } from './model.ts';
 /** The MIME types this builder can embed. */
 export declare const IMAGE_MIME: Record<string, string>;
 /** Escape text for XML text nodes and attribute values. */
@@ -89,6 +89,19 @@ export interface ParaProps {
 export declare function paraXml(children: string, props: ParaProps): string;
 /** Cell alignment values. */
 export type CellAlign = 'left' | 'center' | 'right';
+/**
+ * Distribute a table's total width across its columns proportional to the
+ * widest cell in each column, so long text columns get more space than short
+ * ones (序号/年份 columns) instead of an even split. A square-root transform
+ * tames the ratio so a single very long cell does not swallow the whole
+ * table, and every column keeps at least `minChars` characters of width.
+ * @param rows - the table rows (cells of inline runs).
+ * @param widthTwips - the table's total width in twips.
+ * @param sizePt - the cell font size in points.
+ * @param minChars - the minimum column width in display characters.
+ * @returns one width in twips per column, summing to `widthTwips`.
+ */
+export declare function tableColumnWidths(rows: InlineRun[][][], widthTwips: number, sizePt: number, minChars?: number): number[];
 /**
  * Render a table. Every cell paragraph uses the given base format; the first
  * row is the header row and gets centered bold text.

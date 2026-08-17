@@ -13,8 +13,7 @@ import {
   endsWithFullWidthColon,
   isDateLine,
 } from './gbt9704.ts'
-import type { DocBlock, InlineRun } from './model.ts'
-import { displayChars } from './docx-writer.ts'
+import { displayChars, type DocBlock, type InlineRun } from './model.ts'
 
 /** Decode XML entity references in a text node. */
 function unescapeXml(text: string): string {
